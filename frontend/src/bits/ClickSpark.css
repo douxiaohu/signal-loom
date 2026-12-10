@@ -2,11 +2,39 @@
   min-height: 100%;
 }
 
-.click-spark > canvas {
+.click-spark-burst {
   position: fixed;
-  inset: 0;
   z-index: 70;
-  width: 100vw;
-  height: 100dvh;
   pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.click-spark-burst > i {
+  position: absolute;
+  left: 0;
+  top: -0.8px;
+  width: 9px;
+  height: 1.6px;
+  border-radius: 999px;
+  background: var(--link, #0a0a0a);
+  transform-origin: 0 50%;
+  animation: click-spark-ray 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes click-spark-ray {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(2px) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(20px) scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .click-spark-burst {
+    display: none;
+  }
 }

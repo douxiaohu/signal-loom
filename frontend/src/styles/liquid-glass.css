@@ -347,7 +347,8 @@ body:has(.public-page) {
 /* Primary Tinted Liquid Glass Buttons */
 .intro-read,
 .public-page .pub-search-submit,
-.primary-button {
+.primary-button,
+.admin-app .bg-primary {
   position: relative;
   overflow: hidden;
   border-radius: 999px;
