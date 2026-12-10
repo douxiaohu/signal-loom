@@ -114,6 +114,31 @@ func (r *SourceRepository) CreateSource(s *model.Source) error {
 	return nil
 }
 
+// DeleteSource removes a source and its crawl run logs. Returns ErrNotFound if no row matches.
+func (r *SourceRepository) DeleteSource(chatID int64) error {
+	tx, err := r.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	res, err := tx.Exec(`DELETE FROM sources WHERE chat_id = ?`, chatID)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrNotFound
+	}
+	if _, err := tx.Exec(`DELETE FROM source_runs WHERE chat_id = ?`, chatID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
 // SourcePatch lists the fields an admin may change. Nil means "leave as is".
 type SourcePatch struct {
 	Name          *string

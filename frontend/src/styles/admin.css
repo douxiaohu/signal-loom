@@ -978,3 +978,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Source Delete Inline Confirm ────────────────────────────────────────── */
+.source-delete-btn:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger-border, color-mix(in srgb, var(--danger) 35%, transparent));
+  background: var(--danger-surface, color-mix(in srgb, var(--danger) 8%, transparent));
+}
+
+.source-delete-btn.is-confirm {
+  color: #ffffff;
+  border-color: var(--danger);
+  background: var(--danger);
+}

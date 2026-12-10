@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { acknowledgeAlert, crawlSource, createAlertRule, createSource, patchAlertRule, patchSource, resolveAlert } from "../api";
+import { acknowledgeAlert, crawlSource, createAlertRule, createSource, deleteSource, patchAlertRule, patchSource, resolveAlert } from "../api";
 import type { AlertRule, Group } from "../types";
 import type { AdminData } from "./useAdminData";
 
@@ -118,6 +118,13 @@ export function useOperationsActions({ data, scopeChatId, onUnauthorized, onStar
           : payload.public_visible === false ? "来源已设为私有"
           : payload.enabled === true ? "来源采集已启用"
           : "来源采集已停用",
+        focusTarget: "source-operations",
+        reloadSources: true
+      }),
+    onDeleteSource: (group: Group) =>
+      run(() => deleteSource(group.chat_id), {
+        key: operationKey.source(group.chat_id),
+        successMessage: `来源“${group.name}”已删除`,
         focusTarget: "source-operations",
         reloadSources: true
       })

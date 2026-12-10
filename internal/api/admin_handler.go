@@ -88,6 +88,7 @@ func (h *AdminHandler) RegisterRoutes(r chi.Router) {
 		p.Get("/api/admin/sources", h.ListSources)
 		p.Post("/api/admin/sources", h.CreateSource)
 		p.Patch("/api/admin/sources/{chatId}", h.PatchSource)
+		p.Delete("/api/admin/sources/{chatId}", h.DeleteSource)
 		p.Post("/api/admin/sources/{chatId}/crawl-now", h.CrawlSourceNow)
 
 		p.Get("/api/admin/messages", h.ListMessages)
@@ -356,6 +357,24 @@ func (h *AdminHandler) PatchSource(w http.ResponseWriter, r *http.Request) {
 	}
 	stats, _ := h.messages.StatsByChat()
 	RespondJSON(w, http.StatusOK, h.sourceView(*src, stats))
+}
+
+func (h *AdminHandler) DeleteSource(w http.ResponseWriter, r *http.Request) {
+	chatID, ok := parseChatID(r)
+	if !ok {
+		RespondError(w, http.StatusBadRequest, "Invalid chatId")
+		return
+	}
+	err := h.sources.DeleteSource(chatID)
+	if errors.Is(err, repository.ErrNotFound) {
+		RespondError(w, http.StatusNotFound, "Source not found")
+		return
+	}
+	if err != nil {
+		internalError(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // CrawlSourceNow collects one source and waits for the result, which is what

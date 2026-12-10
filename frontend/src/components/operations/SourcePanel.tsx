@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Eye, EyeOff, Pause, Play, Radar } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Eye, EyeOff, Pause, Play, Radar, Trash2 } from "lucide-react";
 
 import SpotlightCard from "../../bits/SpotlightCard";
 import { operationKey } from "../../hooks/useOperationsActions";
@@ -14,12 +14,19 @@ type SourcePanelProps = {
   isBusy: (key: string) => boolean;
   onCreateSource: (name: string, sourceUrl: string) => Promise<void>;
   onCrawlSource: (chatId: number) => Promise<void>;
+  onDeleteSource?: (group: Group) => Promise<void>;
   onPatchSource: (group: Group, payload: { enabled?: boolean; public_visible?: boolean }) => Promise<void>;
 };
 
 /** "来源管理": every source with its health, the actions on it and a form to add one. */
-export default function SourcePanel({ groups, isBusy, onCreateSource, onCrawlSource, onPatchSource }: SourcePanelProps) {
+export default function SourcePanel({ groups, isBusy, onCreateSource, onCrawlSource, onDeleteSource, onPatchSource }: SourcePanelProps) {
   const [anomaly, setAnomaly] = useState<Anomaly>("all");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  useEffect(() => {
+    if (confirmDeleteId === null) return;
+    const timer = window.setTimeout(() => setConfirmDeleteId(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [confirmDeleteId]);
   const visibleGroups = groups.filter((group) => matchesAnomaly(group, anomaly));
   const unhealthy = visibleGroups.filter((group) => group.health_status !== "healthy");
   return (
@@ -54,6 +61,26 @@ export default function SourcePanel({ groups, isBusy, onCreateSource, onCrawlSou
                       {group.enabled === false ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}{group.enabled === false ? "启用" : "停用"}
                     </button>
                     <button type="button" disabled={group.enabled === false || isBusy(operationKey.crawl(group.chat_id))} aria-busy={isBusy(operationKey.crawl(group.chat_id))} onClick={() => void onCrawlSource(group.chat_id)}><Radar size={14} aria-hidden="true" />{isBusy(operationKey.crawl(group.chat_id)) ? "采集中…" : "采集"}</button>
+                    {onDeleteSource ? (
+                      <button
+                        type="button"
+                        className={`source-delete-btn${confirmDeleteId === group.chat_id ? " is-confirm" : ""}`}
+                        disabled={isBusy(operationKey.source(group.chat_id))}
+                        onClick={() => {
+                          if (confirmDeleteId === group.chat_id) {
+                            setConfirmDeleteId(null);
+                            void onDeleteSource(group);
+                          } else {
+                            setConfirmDeleteId(group.chat_id);
+                          }
+                        }}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                        <span key={confirmDeleteId === group.chat_id ? "confirm" : "del"} className="de-bf">
+                          {confirmDeleteId === group.chat_id ? "确认" : "删除"}
+                        </span>
+                      </button>
+                    ) : null}
                   </div>
                 </td>
               </tr>

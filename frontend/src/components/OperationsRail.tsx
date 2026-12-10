@@ -13,6 +13,7 @@ type OperationsRailProps = {
   onCreateRule: (name: string, keyword: string) => Promise<void>;
   onCreateSource: (name: string, sourceUrl: string) => Promise<void>;
   onCrawlSource: (chatId: number) => Promise<void>;
+  onDeleteSource?: (group: Group) => Promise<void>;
   onPatchSource: (group: Group, payload: { enabled?: boolean; public_visible?: boolean }) => Promise<void>;
   onResolve: (id: number) => Promise<void>;
   onToggleRule: (rule: AlertRule) => Promise<void>;
@@ -30,6 +31,7 @@ export default function OperationsRail(props: OperationsRailProps) {
           isBusy={isBusy}
           onCreateSource={props.onCreateSource}
           onCrawlSource={props.onCrawlSource}
+          onDeleteSource={props.onDeleteSource}
           onPatchSource={props.onPatchSource}
         />
       ) : null}

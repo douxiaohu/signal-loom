@@ -62,6 +62,9 @@ export const createSource = (payload: { name: string; source_url: string }) =>
   request<Group>("/api/admin/sources", { method: "POST", body: payload });
 export const patchSource = (chatId: number, payload: { name?: string; enabled?: boolean; public_visible?: boolean }) =>
   request<Group>(`/api/admin/sources/${chatId}`, { method: "PATCH", body: payload });
+
+export const deleteSource = (chatId: number) =>
+  request<void>(`/api/admin/sources/${chatId}`, { method: "DELETE" });
 export const crawlSource = (chatId: number) =>
   request<unknown>(`/api/admin/sources/${chatId}/crawl-now`, { method: "POST", timeoutMs: CRAWL_TIMEOUT_MS });
 
