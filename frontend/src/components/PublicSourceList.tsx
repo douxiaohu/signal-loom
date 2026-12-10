@@ -1,5 +1,6 @@
 import { useI18n, translate } from "../i18n";
 import { Layers, Radio } from "lucide-react";
+import { useSpringIndicator } from "../lib/spring";
 import type { PublicSource } from "../types";
 import { sourceHue } from "../utils";
 
@@ -30,6 +31,11 @@ export default function PublicSourceList({
   onSelect,
 }: PublicSourceListProps) {
   const { t, locale } = useI18n();
+  const sourceListRef = useSpringIndicator<HTMLUListElement>(
+    `${activeChatId}:${sources.length}`,
+    '.pub-source[aria-checked="true"]',
+    true,
+  );
   const totalMessages = sources.reduce(
     (sum, source) => sum + (source.message_count || 0),
     0,
@@ -46,10 +52,12 @@ export default function PublicSourceList({
       </div>
 
       <ul
+        ref={sourceListRef}
         className="pub-rail-list"
         role="radiogroup"
         aria-label={t("选择资讯来源")}
       >
+        <li className="de-pill" role="presentation" aria-hidden="true" />
         <li>
           <button
             type="button"

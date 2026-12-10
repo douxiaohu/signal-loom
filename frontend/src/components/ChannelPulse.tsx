@@ -116,7 +116,9 @@ export default function ChannelPulse({
         <div className="pub-pulse-stat">
           <dt>{t("公开来源")}</dt>
           <dd>
-            {sourceCount > 0 ? sourceCount : "—"}
+            <span key={sourceCount} className="de-bf">
+              {sourceCount || "—"}
+            </span>
             {healthyCount > 0 ? (
               <em>{t("{n} 正常", { n: healthyCount })}</em>
             ) : null}
@@ -124,7 +126,11 @@ export default function ChannelPulse({
         </div>
         <div className="pub-pulse-stat">
           <dt>{t("聚合总量")}</dt>
-          <dd>{totalMessages > 0 ? formatCount(totalMessages) : "—"}</dd>
+          <dd>
+            <span key={totalMessages} className="de-bf">
+              {totalMessages ? formatCount(totalMessages) : "—"}
+            </span>
+          </dd>
         </div>
         <div className="pub-pulse-stat">
           <dt>{t("最近更新")}</dt>

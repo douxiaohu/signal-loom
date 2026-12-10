@@ -22,6 +22,7 @@ import LandscapeFooter from "./components/editorial/LandscapeFooter";
 import { LanguageSelect, useI18n, translate } from "./i18n";
 import { useSite } from "./site";
 import { useReadingPosition } from "./hooks/useReadingPosition";
+import { useSpringIndicator } from "./lib/spring";
 import type { Filters, MediaFilter, PublicSource } from "./types";
 import { mediaOptions } from "./utils";
 
@@ -52,6 +53,10 @@ export default function PublicApp() {
   const [fallbackNotice, setFallbackNotice] = useState("");
   const [draftQuery, setDraftQuery] = useState(initial.query);
   const [draftMedia, setDraftMedia] = useState(initial.media);
+  const mediaRef = useSpringIndicator<HTMLDivElement>(
+    draftMedia,
+    '.pub-segment[aria-pressed="true"]',
+  );
 
   const { filters, commit } = useUrlFilters({
     read: filtersFromUrl,
@@ -281,10 +286,12 @@ export default function PublicApp() {
           <div className="pub-main">
             <div className="pub-toolbar">
               <div
+                ref={mediaRef}
                 className="pub-segmented"
                 role="group"
                 aria-label={t("媒体类型")}
               >
+                <div className="de-pill" aria-hidden="true" />
                 {publicMediaOptions.map((option) => {
                   const active = draftMedia === option.value;
                   return (

@@ -25,9 +25,20 @@
 .admin-brand span, .admin-brand strong { display: block; }
 .admin-brand strong { font-size: 15px; font-weight: 600; letter-spacing: -0.03em; }
 .admin-brand small { display: block; margin-top: 2px; color: var(--admin-soft); font-size: 12px; }
-.admin-menu { display: grid; gap: 4px; min-height: 0; overflow: auto; }
+.admin-menu { position: relative; display: grid; gap: 4px; min-height: 0; overflow: auto; }
+.admin-menu > .de-pill {
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: inset 2px 0 0 var(--foreground), 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
 .admin-menu button,
 .admin-menu a {
+  position: relative;
+  z-index: 1;
   min-height: 40px;
   display: flex;
   align-items: center;
@@ -40,7 +51,10 @@
   text-align: left;
   font-weight: 500;
   text-decoration: none;
+  transition: color 180ms ease, background-color 160ms ease, transform var(--spring-snappy) var(--ease-spring);
 }
+.admin-menu button:active,
+.admin-menu a:active { transform: scale(0.98); }
 .admin-menu button svg,
 .admin-menu a svg { flex: 0 0 auto; opacity: 0.9; }
 .admin-menu button:hover,
@@ -50,9 +64,13 @@
 }
 .admin-menu button.active,
 .admin-menu a.active {
-  background: var(--card);
+  background: transparent;
   color: var(--foreground);
-  box-shadow: inset 2px 0 0 var(--foreground), 0 0 0 1px var(--border);
+  box-shadow: none;
+}
+.admin-menu button.active:hover,
+.admin-menu a.active:hover {
+  background: transparent;
 }
 .admin-menu button.active svg,
 .admin-menu a.active svg { color: var(--admin-brand); }
@@ -76,14 +94,23 @@
   gap: 6px;
   padding: 16px;
   border: 1px solid var(--admin-line);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--admin-panel);
   color: inherit;
   text-align: left;
-  transition: border-color 120ms ease;
+  box-shadow: var(--card-shadow);
+  transition:
+    border-color 160ms ease,
+    box-shadow 220ms ease,
+    transform var(--spring-duration) var(--ease-spring);
 }
 .stat-card:hover {
   border-color: color-mix(in oklch, var(--admin-text) 22%, var(--admin-line));
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-1px);
+}
+.stat-card:active {
+  transform: scale(0.985);
 }
 .stat-card span, .stat-card small { color: var(--admin-muted); font-size: 12px; }
 .stat-card strong {

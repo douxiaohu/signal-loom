@@ -12,6 +12,7 @@ import ShinyText from "../bits/ShinyText";
 import SpotlightCard from "../bits/SpotlightCard";
 import { Button } from "@/components/ui/button";
 import { ThemeSelect } from "../theme";
+import { useSpringIndicator } from "../lib/spring";
 import type { AdminView } from "../types";
 
 const items: Array<{
@@ -41,6 +42,11 @@ export default function AdminShell({
   children,
 }: AdminShellProps) {
   const site = useSite();
+  const navRef = useSpringIndicator<HTMLElement>(
+    view,
+    ".admin-menu-item.active",
+    true,
+  );
   return (
     <div className="admin-app">
       <div className="admin-ambient" aria-hidden="true" />
@@ -51,14 +57,19 @@ export default function AdminShell({
           </strong>
           <small>{site.name} · Signal Loom</small>
         </div>
-        <nav className="admin-menu" aria-label="后台模块">
+        <nav
+          ref={navRef}
+          className="admin-menu"
+          aria-label="后台模块"
+        >
+          <div className="de-pill" aria-hidden="true" />
           {items.map((item) => {
             const Icon = item.icon;
             return (
               <SpotlightCard
                 as="button"
                 key={item.id}
-                className={view === item.id ? "active" : ""}
+                className={`admin-menu-item${view === item.id ? " active" : ""}`}
                 type="button"
                 aria-current={view === item.id ? "page" : undefined}
                 onClick={() => onChangeView(item.id)}

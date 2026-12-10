@@ -1,3 +1,69 @@
-.count-up {
+.count-up,
+.count-up-track {
+  display: inline-flex;
+  align-items: baseline;
   font-variant-numeric: tabular-nums;
+}
+
+.count-up-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.15em;
+  width: 0.62em;
+  overflow: hidden;
+  vertical-align: -0.06em;
+}
+
+.count-up-digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity, filter;
+}
+
+.count-up-digit.is-up {
+  animation: count-up-roll-up var(--spring-duration, 500ms) var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.count-up-digit.is-down {
+  animation: count-up-roll-down var(--spring-duration, 500ms) var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.count-up-sep {
+  display: inline-block;
+}
+
+@keyframes count-up-roll-up {
+  from {
+    transform: translateY(82%);
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    transform: translateY(0%);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes count-up-roll-down {
+  from {
+    transform: translateY(-82%);
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    transform: translateY(0%);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count-up-digit.is-up,
+  .count-up-digit.is-down {
+    animation: none;
+  }
 }

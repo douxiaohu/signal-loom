@@ -101,6 +101,46 @@ a:focus-visible {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes de-blur-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.de-bf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: de-blur-fade-in var(--spring-snappy) var(--ease-spring) both;
+}
+
+.de-pill {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, width, height;
+  transition:
+    transform var(--spring-duration) var(--ease-spring),
+    width var(--spring-duration) var(--ease-spring),
+    height var(--spring-duration) var(--ease-spring),
+    opacity 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .de-bf {
+    animation: none;
+  }
+  .de-pill {
+    transition: none;
+  }
+}
 
 /* ── Generic controls shared with the console ────────────────────────────── */
 .primary-button,
@@ -116,6 +156,16 @@ a:focus-visible {
   border-radius: 10px;
   font-weight: 500;
   letter-spacing: -0.01em;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform var(--spring-snappy) var(--ease-spring);
+}
+.primary-button:active:not(:disabled),
+.secondary-button:active:not(:disabled),
+.new-message-button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 .load-more { width: 100%; margin-top: 16px; }
 .primary-button { background: var(--control-bg); color: var(--control-fg); }

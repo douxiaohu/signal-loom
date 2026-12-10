@@ -140,7 +140,9 @@ function MessageCard({
                   title={t(saved ? "取消收藏" : "收藏消息")}
                   onClick={() => library.toggle(message.id)}
                 >
-                  {saved ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}
+                  <span key={saved ? 1 : 0} className="de-bf">
+                    {saved ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -148,15 +150,12 @@ function MessageCard({
                   title={t(
                     copySite.state === "copied" ? "已复制" : "复制本站链接",
                   )}
+                  className={copySite.state === "copied" ? "is-done" : undefined}
                   onClick={() =>
                     void copySite.copy(messageUrl(site, message.id))
                   }
                 >
-                  {copySite.state === "copied" ? (
-                    <Check size={14} />
-                  ) : (
-                    <LinkIcon size={14} />
-                  )}
+                  <CopyIcon state={copySite.state} idle={<LinkIcon size={14} />} />
                 </button>
               </>
             )}
@@ -282,9 +281,11 @@ function CopyIcon({
   state: CopyState;
   idle: React.ReactNode;
 }) {
-  if (state === "copied") return <Check size={14} />;
-  if (state === "failed") return <X size={14} />;
-  return <>{idle}</>;
+  return (
+    <span key={state} className="de-bf">
+      {state === "copied" ? <Check size={14} /> : state === "failed" ? <X size={14} /> : idle}
+    </span>
+  );
 }
 
 const copyTitle = (state: CopyState, idle: string) =>
