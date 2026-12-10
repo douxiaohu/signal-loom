@@ -1,0 +1,767 @@
+/* ==========================================================================
+   Liquid Glass UI System
+   Inspired by liquidglass.onemorethink.dev — optical refraction, luminous
+   specular rims, high-saturation backdrop blur, ambient light pools, and
+   spring-driven liquid lens indicators across light and dark themes.
+   ========================================================================== */
+
+/* ── Light Liquid Glass (paper) ──────────────────────────────────────────── */
+html[data-theme="paper"],
+html[data-theme="paper"]:has(.public-page) {
+  --background: #edf2f9;
+  --bg-scrim: rgba(244, 248, 255, 0.52);
+  --surface: rgba(255, 255, 255, 0.58);
+  --card: rgba(255, 255, 255, 0.56);
+  --card-foreground: #0f172a;
+  --popover: rgba(255, 255, 255, 0.78);
+  --popover-foreground: #0f172a;
+  --foreground: #0f172a;
+  --text-strong: #090d16;
+  --muted-foreground: #475569;
+  --soft-foreground: #64748b;
+  --primary: #0f172a;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.55);
+  --secondary-foreground: #1e293b;
+  --surface-muted: rgba(255, 255, 255, 0.48);
+  --surface-hover: rgba(255, 255, 255, 0.72);
+  --accent: rgba(59, 130, 246, 0.12);
+  --accent-foreground: #1d4ed8;
+  --border: rgba(255, 255, 255, 0.72);
+  --border-soft: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.92);
+  --input: rgba(255, 255, 255, 0.78);
+  --ring: #2563eb;
+  --link: #1d4ed8;
+  --neon: #2563eb;
+  --ok: #059669;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --mark-from: #3b82f6;
+  --mark-to: #8b5cf6;
+  --mark-foreground: #ffffff;
+  --radius-card: 22px;
+
+  --lg-surface: rgba(255, 255, 255, 0.54);
+  --lg-surface-strong: rgba(255, 255, 255, 0.72);
+  --lg-surface-hover: rgba(255, 255, 255, 0.78);
+  --lg-control: rgba(255, 255, 255, 0.62);
+  --lg-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 248, 255, 0.76) 100%);
+  --lg-lens-ink: #0f172a;
+  --lg-rim: rgba(255, 255, 255, 0.88);
+  --lg-rim-subtle: rgba(15, 23, 42, 0.07);
+  --lg-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(255, 255, 255, 0.24) 100%);
+  --lg-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.42),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 14px 36px -14px rgba(15, 23, 42, 0.14);
+  --lg-shadow-hover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.52),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.75),
+    0 4px 10px rgba(15, 23, 42, 0.06),
+    0 22px 48px -16px rgba(37, 99, 235, 0.16);
+  --lg-lens-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.05),
+    0 3px 12px -2px rgba(15, 23, 42, 0.14),
+    0 1px 2px rgba(15, 23, 42, 0.08);
+  --lg-mesh:
+    radial-gradient(640px 480px at 14% 8%, rgba(56, 189, 248, 0.26), transparent 64%),
+    radial-gradient(620px 520px at 86% 12%, rgba(167, 139, 250, 0.24), transparent 64%),
+    radial-gradient(720px 540px at 52% 48%, rgba(244, 114, 182, 0.13), transparent 68%),
+    radial-gradient(640px 480px at 18% 82%, rgba(52, 211, 153, 0.18), transparent 66%),
+    linear-gradient(180deg, #f3f7fd 0%, #eaf0f9 55%, #edf2f8 100%);
+  --card-shadow: var(--lg-shadow);
+  --card-shadow-hover: var(--lg-shadow-hover);
+  --header-shadow:
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.75),
+    0 10px 30px -18px rgba(15, 23, 42, 0.18);
+  --paper: var(--card);
+  --bg: var(--background);
+}
+
+/* ── Dark Liquid Glass (midnight / aurora / ember) ───────────────────────── */
+html:not([data-theme="paper"]),
+html:not([data-theme="paper"]):has(.public-page) {
+  --background: #070b14;
+  --bg-scrim: rgba(11, 16, 28, 0.48);
+  --surface: rgba(255, 255, 255, 0.065);
+  --card: rgba(255, 255, 255, 0.06);
+  --card-foreground: #f1f5f9;
+  --popover: rgba(15, 23, 40, 0.76);
+  --popover-foreground: #f1f5f9;
+  --foreground: #e8eef8;
+  --text-strong: #ffffff;
+  --muted-foreground: #9fb0c8;
+  --soft-foreground: #8295b0;
+  --primary: #38bdf8;
+  --primary-foreground: #04131e;
+  --secondary: rgba(255, 255, 255, 0.08);
+  --secondary-foreground: #e2e8f0;
+  --surface-muted: rgba(255, 255, 255, 0.07);
+  --surface-hover: rgba(255, 255, 255, 0.12);
+  --accent: rgba(56, 189, 248, 0.16);
+  --accent-foreground: #7dd3fc;
+  --border: rgba(255, 255, 255, 0.15);
+  --border-soft: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #38bdf8;
+  --link: #7dd3fc;
+  --neon: #38bdf8;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #fb7185;
+  --mark-from: #38bdf8;
+  --mark-to: #818cf8;
+  --mark-foreground: #04131e;
+  --radius-card: 22px;
+
+  --lg-surface: rgba(255, 255, 255, 0.065);
+  --lg-surface-strong: rgba(255, 255, 255, 0.11);
+  --lg-surface-hover: rgba(255, 255, 255, 0.13);
+  --lg-control: rgba(255, 255, 255, 0.085);
+  --lg-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.11) 100%);
+  --lg-lens-ink: #ffffff;
+  --lg-rim: rgba(255, 255, 255, 0.24);
+  --lg-rim-subtle: rgba(255, 255, 255, 0.1);
+  --lg-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.07) 100%);
+  --lg-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 18px 42px -14px rgba(0, 0, 0, 0.65);
+  --lg-shadow-hover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.1),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.18),
+    0 6px 14px rgba(0, 0, 0, 0.42),
+    0 24px 54px -16px rgba(56, 189, 248, 0.22);
+  --lg-lens-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+    0 4px 16px -2px rgba(0, 0, 0, 0.45);
+  --lg-mesh:
+    radial-gradient(680px 520px at 14% 6%, rgba(56, 189, 248, 0.22), transparent 62%),
+    radial-gradient(660px 520px at 86% 10%, rgba(129, 140, 248, 0.22), transparent 62%),
+    radial-gradient(760px 560px at 50% 48%, rgba(236, 72, 153, 0.11), transparent 68%),
+    radial-gradient(640px 480px at 20% 86%, rgba(16, 185, 129, 0.15), transparent 66%),
+    linear-gradient(180deg, #070b14 0%, #0b1120 55%, #070b14 100%);
+  --card-shadow: var(--lg-shadow);
+  --card-shadow-hover: var(--lg-shadow-hover);
+  --header-shadow:
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.14),
+    0 12px 32px -18px rgba(0, 0, 0, 0.72);
+  --paper: var(--card);
+  --bg: var(--background);
+}
+
+html[data-theme="aurora"],
+html[data-theme="aurora"]:has(.public-page) {
+  --primary: #34d399;
+  --ring: #34d399;
+  --link: #6ee7b7;
+  --lg-mesh:
+    radial-gradient(680px 520px at 16% 8%, rgba(52, 211, 153, 0.24), transparent 62%),
+    radial-gradient(640px 500px at 84% 12%, rgba(34, 211, 238, 0.2), transparent 62%),
+    radial-gradient(680px 520px at 50% 80%, rgba(16, 185, 129, 0.14), transparent 68%),
+    linear-gradient(180deg, #050f0c 0%, #081813 55%, #050f0c 100%);
+}
+
+html[data-theme="ember"],
+html[data-theme="ember"]:has(.public-page) {
+  --primary: #fb923c;
+  --ring: #fb923c;
+  --link: #fdba74;
+  --lg-mesh:
+    radial-gradient(680px 520px at 16% 8%, rgba(251, 146, 60, 0.22), transparent 62%),
+    radial-gradient(640px 500px at 84% 12%, rgba(244, 63, 94, 0.2), transparent 62%),
+    radial-gradient(680px 520px at 50% 80%, rgba(245, 158, 11, 0.13), transparent 68%),
+    linear-gradient(180deg, #110b08 0%, #19100c 55%, #100a07 100%);
+}
+
+/* ── Ambient Refractive Backdrop ─────────────────────────────────────────── */
+body,
+body:has(.public-page) {
+  background: var(--lg-mesh);
+  background-attachment: fixed;
+}
+
+.public-page::before {
+  opacity: 0.04;
+}
+
+/* ── Floating Liquid Glass Header ────────────────────────────────────────── */
+.public-page .pub-header {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  width: min(1200px, calc(100% - 48px));
+  margin: 12px auto 0;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--bg-scrim);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  backdrop-filter: blur(28px) saturate(200%);
+  box-shadow: var(--lg-shadow);
+}
+
+.public-page .pub-header-inner {
+  width: 100%;
+  max-width: none;
+  min-height: 58px;
+  padding: 0 14px 0 18px;
+  border-bottom: 0;
+  gap: 18px;
+}
+
+.public-page .pub-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: linear-gradient(140deg, var(--mark-from), var(--mark-to));
+  color: var(--mark-foreground);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 6px 16px -6px color-mix(in srgb, var(--mark-from) 55%, transparent);
+}
+
+.public-page .pub-brand-name {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.public-page .pub-brand-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim-subtle);
+  background: var(--lg-control);
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.pub-header-nav {
+  gap: 6px;
+}
+
+.pub-header-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: background-color 180ms ease, color 180ms ease, transform var(--spring-snappy) var(--ease-spring);
+}
+
+.pub-header-nav a:hover {
+  color: var(--text-strong);
+  background: var(--lg-control);
+  transform: scale(1.03);
+}
+
+.public-page .pub-header-actions {
+  gap: 8px;
+}
+
+/* Swell-on-hover Glass Pill Controls */
+.public-page .pub-icon-button,
+.public-page .reader-saved-link,
+.public-page .reading-light,
+.public-page .pub-header-link,
+.public-page .lang-select {
+  height: 36px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--lg-control);
+  color: var(--foreground);
+  box-shadow: var(--lg-lens-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    transform var(--spring-snappy) var(--ease-spring);
+}
+
+.public-page .pub-icon-button,
+.public-page .reader-saved-link {
+  width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.public-page .pub-header-link {
+  padding: 0 14px;
+  border-left: 1px solid var(--lg-rim);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+.public-page .reading-light {
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.public-page .pub-icon-button:hover,
+.public-page .reader-saved-link:hover,
+.public-page .reading-light:hover,
+.public-page .pub-header-link:hover {
+  background: var(--lg-sheen), var(--lg-surface-hover);
+  transform: scale(1.04);
+  box-shadow: var(--lg-shadow-hover);
+}
+
+.public-page .pub-icon-button:active,
+.public-page .reader-saved-link:active,
+.public-page .reading-light:active,
+.public-page .pub-header-link:active {
+  transform: scale(0.95);
+}
+
+/* ── Intro / Hero Harmonized to Liquid Glass ─────────────────────────────── */
+.editorial-intro {
+  min-height: 460px;
+  padding: 56px 0 24px;
+  border-bottom: 1px solid var(--lg-rim-subtle);
+}
+
+.intro-title {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+
+.intro-read {
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--primary);
+  color: var(--primary-foreground);
+  font-size: 13px;
+  font-weight: 550;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 12px 28px -10px color-mix(in srgb, var(--primary) 55%, transparent);
+  transition: transform var(--spring-snappy) var(--ease-spring), box-shadow 220ms ease;
+}
+
+.intro-read:hover {
+  opacity: 1;
+  transform: translateY(-1px) scale(1.03);
+}
+
+.intro-read:active {
+  transform: scale(0.96);
+}
+
+/* ── Reading Section Head & Liquid Glass Search ──────────────────────────── */
+.reading-head h2 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.public-page .pub-search {
+  flex: 0 1 340px;
+  height: 42px;
+  padding: 0 6px 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--lg-surface);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+  box-shadow: var(--lg-shadow);
+}
+
+.public-page .pub-search:focus-within {
+  border-color: var(--ring);
+  box-shadow:
+    var(--lg-shadow),
+    0 0 0 3px color-mix(in srgb, var(--ring) 22%, transparent);
+}
+
+.public-page .pub-search-input {
+  font-size: 13px;
+}
+
+.public-page .pub-search-submit {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform var(--spring-snappy) var(--ease-spring), filter 160ms ease;
+}
+
+.public-page .pub-search-submit:hover {
+  transform: scale(1.03);
+}
+
+.public-page .pub-search-submit:active {
+  transform: scale(0.95);
+}
+
+/* ── Channel Pulse Ribbon (Liquid Glass Hero Card) ───────────────────────── */
+.public-page .pub-pulse {
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  border-radius: 24px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--lg-surface);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  backdrop-filter: blur(26px) saturate(195%);
+  box-shadow: var(--lg-shadow);
+}
+
+.public-page .pub-pulse-title {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.public-page .pub-pulse-sub {
+  font-size: 12px;
+}
+
+.public-page .pub-pulse-stat dt {
+  font-size: 11px;
+  color: var(--soft-foreground);
+}
+
+.public-page .pub-pulse-stat dd {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.public-page .pub-pulse-stat dd em {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim-subtle);
+  background: var(--lg-control);
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ok);
+}
+
+/* ── Source Rail (Liquid Glass Sidebar + Lens Pill) ──────────────────────── */
+.public-page .pub-layout {
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.public-page .pub-rail {
+  top: 86px;
+  border-radius: 22px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--lg-surface);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  backdrop-filter: blur(26px) saturate(195%);
+  box-shadow: var(--lg-shadow);
+}
+
+.public-page .pub-rail-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--lg-rim-subtle);
+}
+
+.public-page .pub-rail-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.public-page .pub-rail-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim-subtle);
+  background: var(--lg-control);
+  font-size: 11px;
+}
+
+.public-page .pub-rail-list {
+  padding: 8px;
+  gap: 4px;
+}
+
+.public-page .pub-rail-list > .de-pill {
+  left: 8px;
+  right: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-lens);
+  box-shadow: var(--lg-lens-shadow);
+}
+
+.public-page .pub-source {
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
+}
+
+.public-page .pub-source:hover {
+  background: var(--lg-control);
+}
+
+.public-page .pub-source[aria-checked="true"],
+.public-page .pub-source[aria-checked="true"]:hover {
+  background: transparent;
+}
+
+.public-page .pub-source-name {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.public-page .pub-source-meta {
+  font-size: 11px;
+  margin-top: 1px;
+}
+
+.public-page .pub-rail-foot {
+  padding: 12px 16px;
+  font-size: 11px;
+  border-top: 1px solid var(--lg-rim-subtle);
+}
+
+/* ── Segmented Media Filter (Liquid Glass Lens Tabs) ─────────────────────── */
+.public-page .pub-toolbar {
+  padding-bottom: 12px;
+  border-bottom: 0;
+}
+
+.public-page .pub-segmented {
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--lg-surface);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+  box-shadow: var(--lg-shadow);
+}
+
+.public-page .pub-segmented > .de-pill {
+  top: 4px;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-lens);
+  box-shadow: var(--lg-lens-shadow);
+}
+
+.public-page .pub-segment {
+  height: 32px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--muted-foreground);
+}
+
+.public-page .pub-segment:hover {
+  background: transparent;
+  color: var(--text-strong);
+}
+
+.public-page .pub-segment[aria-pressed="true"],
+.public-page .pub-segment[aria-pressed="true"]:hover {
+  background: transparent;
+  color: var(--lg-lens-ink);
+}
+
+.public-page .pub-toolbar-meta {
+  font-size: 12px;
+}
+
+/* ── Message Feed (Floating Liquid Glass Cards) ──────────────────────────── */
+.public-page .pub-feed {
+  gap: 14px;
+}
+
+.public-page .pub-day {
+  padding: 8px 0 2px;
+}
+
+.public-page .pub-day span {
+  display: inline-flex;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-surface-strong);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--lg-lens-shadow);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.public-page .pub-card {
+  padding: 20px 22px 18px;
+  border-radius: 22px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--lg-surface);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  backdrop-filter: blur(26px) saturate(195%);
+  box-shadow: var(--lg-shadow);
+  transition:
+    transform var(--spring-duration) var(--ease-spring),
+    box-shadow 260ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.public-page .pub-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  background: var(--lg-sheen), var(--lg-surface-strong);
+  box-shadow: var(--lg-shadow-hover);
+}
+
+.public-page .pub-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px -4px rgba(0, 0, 0, 0.2);
+}
+
+.public-page .pub-card-source {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.public-page .pub-card-sub {
+  font-size: 11.5px;
+}
+
+.public-page .message-text {
+  font-size: 14.5px;
+  line-height: 1.78;
+}
+
+.public-page .pub-card-actions {
+  gap: 6px;
+  opacity: 0.78;
+}
+
+.public-page .pub-card-actions :is(button, a) {
+  height: 30px;
+  min-width: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim-subtle);
+  background: var(--lg-control);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform var(--spring-snappy) var(--ease-spring);
+}
+
+.public-page .pub-card-actions :is(button, a):hover {
+  background: var(--lg-surface-hover);
+  border-color: var(--lg-rim);
+  transform: scale(1.06);
+}
+
+.public-page .pub-card-actions :is(button, a):active {
+  transform: scale(0.92);
+}
+
+.public-page .pub-card-action-wide {
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
+.public-page .pub-empty {
+  border-radius: 22px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--lg-surface);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  box-shadow: var(--lg-shadow);
+}
+
+/* ── Admin Console (Liquid Glass Dashboard) ──────────────────────────────── */
+.admin-sidebar {
+  border-right: 1px solid var(--lg-rim-subtle);
+  background: var(--lg-sheen), var(--bg-scrim);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(28px) saturate(195%);
+}
+
+.admin-menu > .de-pill {
+  border-radius: 12px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-lens);
+  box-shadow: var(--lg-lens-shadow);
+}
+
+.admin-menu button,
+.admin-menu a {
+  border-radius: 12px;
+}
+
+.admin-menu button.active,
+.admin-menu a.active {
+  color: var(--lg-lens-ink);
+}
+
+.stat-card,
+.admin-app .ops-card,
+.admin-app .filter-panel {
+  border-radius: 20px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-sheen), var(--lg-surface);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  box-shadow: var(--lg-shadow);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lg-shadow-hover);
+}
+
+/* ── Responsive Liquid Glass Adjustments ─────────────────────────────────── */
+@media (max-width: 860px) {
+  .public-page .pub-header {
+    width: calc(100% - 24px);
+    top: 8px;
+    border-radius: 20px;
+  }
+  .public-page .pub-header-inner {
+    min-height: 54px;
+    padding: 0 12px;
+  }
+  .public-page .pub-layout {
+    display: block;
+  }
+  .public-page .pub-rail {
+    margin-bottom: 18px;
+  }
+  .public-page .pub-source {
+    border: 1px solid var(--lg-rim-subtle);
+    border-radius: 999px;
+  }
+}
