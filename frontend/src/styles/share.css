@@ -25,10 +25,11 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: 24px;
   background: var(--popover);
-  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.04);
   overflow: hidden;
+  animation: de-blur-fade-in var(--spring-duration, 500ms) var(--ease-spring, ease) both;
 }
 
 .pub-share-bar {
@@ -44,43 +45,70 @@
 .pub-share-tools { display: flex; align-items: center; gap: 8px; }
 
 .pub-share-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 13px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--foreground);
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--lg-btn-border, var(--border));
+  border-radius: 999px;
+  background: var(--lg-btn-bg, var(--card));
+  color: var(--text-strong);
+  box-shadow: var(--lg-btn-shadow, none);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 550;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+  transition:
+    color 0.16s,
+    border-color 0.16s,
+    box-shadow 0.2s,
+    transform var(--spring-snappy, 360ms) var(--ease-spring, ease);
 }
 .pub-share-btn svg { width: 15px; height: 15px; }
-.pub-share-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-hover); }
+.pub-share-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--lg-btn-bg-hover, var(--surface-hover));
+  box-shadow: var(--lg-btn-shadow-hover, none);
+  transform: translateY(-1px) scale(1.04);
+}
+.pub-share-btn:active:not(:disabled) {
+  box-shadow: var(--lg-btn-shadow-active, none);
+  transform: scale(0.95);
+}
 .pub-share-btn:disabled { opacity: 0.5; cursor: default; }
 .pub-share-btn.is-done { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
 
 .pub-share-close {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
+  border: 1px solid var(--lg-btn-border, var(--border));
+  border-radius: 999px;
+  background: var(--lg-btn-bg, var(--card));
+  box-shadow: var(--lg-btn-shadow, none);
   color: var(--muted-foreground);
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+  transition:
+    color 0.16s,
+    border-color 0.16s,
+    box-shadow 0.2s,
+    transform var(--spring-snappy, 360ms) var(--ease-spring, ease);
 }
-.pub-share-close:hover { color: var(--foreground); border-color: var(--border-strong); background: var(--surface-hover); }
+.pub-share-close:hover {
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+  box-shadow: var(--lg-btn-shadow-hover, none);
+  transform: translateY(-1px) scale(1.05);
+}
+.pub-share-close:active { transform: scale(0.94); }
 
 .pub-share-stage {
   min-height: 0;
   flex: 1 1 auto;
-  padding: 18px;
+  padding: 20px;
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--surface-muted);
@@ -92,8 +120,8 @@
   height: auto;
   display: block;
   object-fit: contain;
-  border-radius: 14px;
-  box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.6);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px -16px rgba(15, 23, 42, 0.22);
 }
 .pub-share-state {
   display: flex;

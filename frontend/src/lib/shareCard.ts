@@ -17,12 +17,31 @@ const NON_IMAGES = new Set([
 const WIDTH = 1080;
 const PAGE_HEIGHT = 2600;
 const SCALE = 1.5;
-const PAD = 64;
+const OUTER = 36;
+const PAD = 84;
 const CONTENT_WIDTH = WIDTH - PAD * 2;
-const FOOTER = 156;
+const FOOTER = 168;
 const BOTTOM = PAGE_HEIGHT - PAD - FOOTER;
 const BODY_FONT = `400 32px ${FONT}`;
-const BODY_LINE = 50;
+const BODY_LINE = 52;
+
+function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
 
 export type ShareCardPage = {
   blob: Blob;
@@ -139,27 +158,45 @@ export async function renderShareCard(
     translate(text, values, locale);
   const url = messageUrl(site, message.id);
   const { toCanvas } = await import("qrcode/lib/browser");
+  const isDark =
+    document.documentElement.dataset.theme &&
+    document.documentElement.dataset.theme !== "paper";
   const qr = document.createElement("canvas");
   await toCanvas(qr, url, {
     width: 144,
-    margin: 4,
+    margin: 3,
     errorCorrectionLevel: "M",
-    color: { dark: "#29302a", light: "#ffffff" },
+    color: { dark: "#0a0a0a", light: "#ffffff" },
   });
   await document.fonts?.ready;
   abortIfNeeded(signal);
-  const tokens = getComputedStyle(document.documentElement);
-  const color = (name: string, fallback: string) =>
-    tokens.getPropertyValue(name).trim() || fallback;
-  const palette = {
-    paper: color("--card", "#fcfbf7"),
-    ink: color("--foreground", "#363930"),
-    title: color("--text-strong", "#292d25"),
-    soft: color("--muted-foreground", "#62665a"),
-    rule: color("--border", "#dedfd4"),
-    wash: color("--surface-muted", "#efefe5"),
-    accent: color("--link", "#526b44"),
-  };
+  const palette = isDark
+    ? {
+        backdrop: "#09090b",
+        card: "#111114",
+        ink: "#e4e4e7",
+        title: "#ffffff",
+        soft: "#a1a1aa",
+        rule: "rgba(255,255,255,0.09)",
+        rim: "rgba(255,255,255,0.16)",
+        specular: "rgba(255,255,255,0.28)",
+        wash: "rgba(255,255,255,0.06)",
+        accent: "#ffffff",
+        shadow: "rgba(0,0,0,0.5)",
+      }
+    : {
+        backdrop: "#f5f6f8",
+        card: "#ffffff",
+        ink: "#171717",
+        title: "#0a0a0a",
+        soft: "#71717a",
+        rule: "rgba(0,0,0,0.07)",
+        rim: "rgba(0,0,0,0.08)",
+        specular: "rgba(255,255,255,0.96)",
+        wash: "#f4f4f5",
+        accent: "#0a0a0a",
+        shadow: "rgba(15,23,42,0.08)",
+      };
   const source = message.chat_title || t("未知来源");
   const attachments = imageItems(message);
   const hue = sourceHue(String(message.chat_id));
@@ -183,30 +220,50 @@ export async function renderShareCard(
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas unavailable");
     ctx.scale(SCALE, SCALE);
-    ctx.fillStyle = palette.paper;
+    ctx.fillStyle = palette.card;
     ctx.fillRect(0, 0, WIDTH, PAGE_HEIGHT);
-    ctx.fillStyle = `hsl(${hue} 30% 42%)`;
-    ctx.beginPath();
-    ctx.arc(PAD + 34, PAD + 36, 34, 0, Math.PI * 2);
+    // Subtle top specular refraction sheen inside the card
+    const sheen = ctx.createLinearGradient(0, 0, WIDTH, 260);
+    sheen.addColorStop(
+      0,
+      isDark ? "rgba(255,255,255,0.045)" : "rgba(255,255,255,0.8)",
+    );
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, WIDTH, 260);
+
+    // Squircle liquid-glass avatar
+    const avX = PAD;
+    const avY = PAD + 2;
+    const avS = 70;
+    const avGrad = ctx.createLinearGradient(avX, avY, avX + avS, avY + avS);
+    avGrad.addColorStop(0, `hsl(${hue} 58% 48%)`);
+    avGrad.addColorStop(1, `hsl(${(hue + 38) % 360} 54% 34%)`);
+    roundRectPath(ctx, avX, avY, avS, avS, 20);
+    ctx.fillStyle = avGrad;
     ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.38)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
     ctx.fillStyle = "#ffffff";
-    ctx.font = `600 30px ${FONT}`;
+    ctx.font = `600 31px ${FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(Array.from(source)[0], PAD + 34, PAD + 36);
+    ctx.fillText(Array.from(source)[0], avX + avS / 2, avY + avS / 2 + 1);
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillStyle = palette.title;
     ctx.font = nameFont;
     headerLines.forEach((line, index) =>
-      ctx.fillText(line, PAD + 96, PAD + index * 44),
+      ctx.fillText(line, PAD + 94, PAD + index * 44),
     );
     ctx.fillStyle = palette.soft;
     ctx.font = `400 23px ${FONT}`;
     ctx.fillText(
       t("Telegram 公开频道") + " · " + formatDate(message.message_time),
-      PAD + 96,
-      PAD + headerLines.length * 44 + 5,
+      PAD + 94,
+      PAD + headerLines.length * 44 + 6,
     );
     ctx.fillStyle = palette.rule;
     ctx.fillRect(PAD, headerBottom, CONTENT_WIDTH, 1);
@@ -217,35 +274,91 @@ export async function renderShareCard(
   async function flush() {
     abortIfNeeded(signal);
     const height = Math.min(PAGE_HEIGHT, Math.ceil(y + FOOTER + PAD));
-    const fy = height - PAD - 116;
-    page.ctx.fillStyle = palette.rule;
-    page.ctx.fillRect(PAD, fy - 22, CONTENT_WIDTH, 1);
-    page.ctx.fillStyle = palette.accent;
-    page.ctx.font = `600 27px ${FONT}`;
-    page.ctx.textBaseline = "top";
-    page.ctx.textAlign = "left";
-    page.ctx.fillText(site.name, PAD, fy, CONTENT_WIDTH - 140);
-    page.ctx.fillStyle = palette.soft;
-    page.ctx.font = `400 22px ${FONT}`;
-    page.ctx.fillText(url, PAD, fy + 38, CONTENT_WIDTH - 140);
-    page.ctx.drawImage(qr, WIDTH - PAD - 112, fy - 4, 112, 112);
-    page.ctx.textAlign = "right";
-    page.ctx.textAlign = "left";
-    page.ctx.fillText(
-      t("第 {n} 页 · {images} 张图片", {
-        n: pages.length + 1,
-        images: attachments.length,
-      }),
-      PAD,
-      fy + 76,
-    );
-    // Crop only unused page space, never the source photo. Release raster memory per page.
+    const fy = height - PAD - 118;
+    const ctx = page.ctx;
+    ctx.fillStyle = palette.rule;
+    ctx.fillRect(PAD, fy - 24, CONTENT_WIDTH, 1);
+
+    ctx.fillStyle = palette.title;
+    ctx.font = `600 28px ${FONT}`;
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+    ctx.fillText(site.name, PAD, fy, CONTENT_WIDTH - 156);
+    ctx.fillStyle = palette.soft;
+    ctx.font = `400 21px ${FONT}`;
+    ctx.fillText(url, PAD, fy + 40, CONTENT_WIDTH - 156);
+
+    // Frosted pill badge for page/image count
+    const badgeText = t("第 {n} 页 · {images} 张图片", {
+      n: pages.length + 1,
+      images: attachments.length,
+    });
+    ctx.font = `500 20px ${FONT}`;
+    const bw = Math.min(CONTENT_WIDTH - 160, ctx.measureText(badgeText).width + 28);
+    roundRectPath(ctx, PAD, fy + 76, bw, 36, 18);
+    ctx.fillStyle = palette.wash;
+    ctx.fill();
+    ctx.strokeStyle = palette.rule;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = palette.soft;
+    ctx.fillText(badgeText, PAD + 14, fy + 84, bw - 28);
+
+    // Framed rounded QR tile
+    const qrX = WIDTH - PAD - 120;
+    const qrY = fy - 4;
+    roundRectPath(ctx, qrX, qrY, 120, 120, 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = palette.rim;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.save();
+    roundRectPath(ctx, qrX + 4, qrY + 4, 112, 112, 14);
+    ctx.clip();
+    ctx.drawImage(qr, qrX + 4, qrY + 4, 112, 112);
+    ctx.restore();
+
+    // Compose onto pure outer frame with soft Liquid Glass card elevation & rim
     const output = document.createElement("canvas");
     output.width = page.canvas.width;
     output.height = Math.ceil(height * SCALE);
-    const outputCtx = output.getContext("2d");
-    if (!outputCtx) throw new Error("Canvas unavailable");
-    outputCtx.drawImage(page.canvas, 0, 0);
+    const out = output.getContext("2d");
+    if (!out) throw new Error("Canvas unavailable");
+    out.scale(SCALE, SCALE);
+    out.fillStyle = palette.backdrop;
+    out.fillRect(0, 0, WIDTH, height);
+
+    const cardW = WIDTH - OUTER * 2;
+    const cardH = height - OUTER * 2;
+    out.save();
+    out.shadowColor = palette.shadow;
+    out.shadowBlur = 32;
+    out.shadowOffsetY = 10;
+    roundRectPath(out, OUTER, OUTER, cardW, cardH, 32);
+    out.fillStyle = palette.card;
+    out.fill();
+    out.restore();
+
+    out.save();
+    roundRectPath(out, OUTER, OUTER, cardW, cardH, 32);
+    out.clip();
+    out.drawImage(page.canvas, 0, 0, WIDTH, height);
+    out.restore();
+
+    // Crisp outer glass rim + top specular highlight
+    roundRectPath(out, OUTER + 0.75, OUTER + 0.75, cardW - 1.5, cardH - 1.5, 31.25);
+    out.strokeStyle = palette.rim;
+    out.lineWidth = 1.5;
+    out.stroke();
+
+    out.beginPath();
+    out.moveTo(OUTER + 32, OUTER + 1.5);
+    out.lineTo(OUTER + cardW - 32, OUTER + 1.5);
+    out.strokeStyle = palette.specular;
+    out.lineWidth = 1.5;
+    out.stroke();
+
     page.canvas.width = page.canvas.height = 0;
     const blob = await new Promise<Blob | null>((resolve) =>
       output.toBlob(resolve, "image/png"),
@@ -340,18 +453,22 @@ export async function renderShareCard(
         );
         y += 36;
         if (image) {
+          const imgX = PAD + (CONTENT_WIDTH - width) / 2;
+          page.ctx.save();
+          roundRectPath(page.ctx, imgX, y, width, height, 20);
+          page.ctx.clip();
           // Five-argument drawImage scales the complete image; there is no source crop.
-          page.ctx.drawImage(
-            image,
-            PAD + (CONTENT_WIDTH - width) / 2,
-            y,
-            width,
-            height,
-          );
+          page.ctx.drawImage(image, imgX, y, width, height);
+          page.ctx.restore();
+          roundRectPath(page.ctx, imgX + 0.5, y + 0.5, width - 1, height - 1, 20);
+          page.ctx.strokeStyle = palette.rule;
+          page.ctx.lineWidth = 1;
+          page.ctx.stroke();
         } else {
           failedImages++;
+          roundRectPath(page.ctx, PAD, y, CONTENT_WIDTH, height, 18);
           page.ctx.fillStyle = palette.wash;
-          page.ctx.fillRect(PAD, y, CONTENT_WIDTH, height);
+          page.ctx.fill();
           page.ctx.fillStyle = palette.soft;
           page.ctx.font = BODY_FONT;
           page.ctx.fillText(
