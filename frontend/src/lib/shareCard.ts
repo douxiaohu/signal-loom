@@ -343,7 +343,17 @@ export async function renderShareCard(
     out.save();
     roundRectPath(out, OUTER, OUTER, cardW, cardH, 32);
     out.clip();
-    out.drawImage(page.canvas, 0, 0, WIDTH, height);
+    out.drawImage(
+      page.canvas,
+      0,
+      0,
+      WIDTH * SCALE,
+      height * SCALE,
+      0,
+      0,
+      WIDTH,
+      height,
+    );
     out.restore();
 
     // Crisp outer glass rim + top specular highlight
