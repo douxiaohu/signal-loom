@@ -13,7 +13,7 @@ const options: Array<[ThemeId, string]> = [
   ["ember", "余烬橙"],
 ];
 const themeColor: Record<ThemeId, string> = {
-  paper: "#f5f6f8",
+  paper: "#ffffff",
   midnight: "#0b0f17",
   aurora: "#08120f",
   ember: "#120d09",

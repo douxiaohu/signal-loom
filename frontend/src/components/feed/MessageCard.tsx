@@ -1,4 +1,4 @@
-import { lazy, memo, useEffect, useRef, useState } from "react";
+import { lazy, memo, useRef, useState } from "react";
 import {
   Bookmark,
   BookmarkCheck,
@@ -49,7 +49,6 @@ function MessageCard({
   const copyBody = useCopyFeedback();
   const [sharing, setSharing] = useState(false);
   const shareRef = useRef<HTMLButtonElement>(null);
-  const cardRef = useRef<HTMLElement>(null);
   const mediaItems = mediaItemsOf(message);
   const speaker = message.sender_name || t("未知发送者");
   const source = message.chat_title || t("未知来源");
@@ -57,40 +56,9 @@ function MessageCard({
   const markHue = sourceHue(`${message.chat_id ?? source}`);
   const cleanedContent = cleanMessageContent(message.content);
 
-  useEffect(() => {
-    const card = cardRef.current;
-    if (
-      !card ||
-      density !== "reading" ||
-      !window.IntersectionObserver ||
-      !window.matchMedia ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    let disposed = false;
-    let stop = () => {};
-    void import("../editorial/assembly-runtime")
-      .then(({ mountMessageAssembly }) => {
-        if (!disposed)
-          stop = mountMessageAssembly(
-            card,
-            String(message.id),
-            `${message.message_time}:${message.content}`,
-          );
-      })
-      .catch(() => {
-        /* Reading stays complete if the optional animation cannot load. */
-      });
-    return () => {
-      disposed = true;
-      stop();
-    };
-  }, [density, message]);
-
   return (
     <>
       <article
-        ref={cardRef}
         className={`pub-card message-card${density === "console" ? " is-console" : " is-reading"}${compact ? " is-nested" : ""}`}
         data-message-id={message.id}
         aria-labelledby={titleId}
