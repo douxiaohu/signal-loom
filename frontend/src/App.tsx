@@ -222,6 +222,7 @@ export default function App() {
                 items={visits.items}
                 stats={visits.stats}
                 loading={visits.loading}
+                onRefresh={visits.reload}
               />
             </>
           ) : null}

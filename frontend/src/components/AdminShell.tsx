@@ -1,4 +1,5 @@
 import {
+  ArrowUpRight,
   HardDrive,
   History,
   LayoutDashboard,
@@ -81,6 +82,15 @@ export default function AdminShell({
           })}
         </nav>
         <div className="admin-footer">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="secondary-button admin-front-link"
+          >
+            <span>打开前台</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
           <ThemeSelect />
           <Button
             variant="outline"
