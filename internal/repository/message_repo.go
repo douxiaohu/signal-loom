@@ -140,6 +140,44 @@ type ChatStats struct {
 	LastMessageTime *string
 }
 
+type PublicMessageSitemapEntry struct {
+	ID          int64
+	MessageTime string
+}
+
+// ListPublicMessageSitemapEntries 返回公开、可展示消息的站点地图条目。
+func (r *MessageRepository) ListPublicMessageSitemapEntries(limit int) ([]PublicMessageSitemapEntry, error) {
+	if limit <= 0 {
+		limit = 50000
+	}
+	rows, err := r.db.Query(`
+		SELECT m.id, m.message_time
+		FROM messages m
+		INNER JOIN sources s ON s.chat_id = m.chat_id
+		WHERE s.enabled = 1
+		  AND s.public_visible = 1
+		  AND `+displayableSQL+`
+		ORDER BY m.message_time DESC, m.id DESC
+		LIMIT ?`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	entries := make([]PublicMessageSitemapEntry, 0)
+	for rows.Next() {
+		var entry PublicMessageSitemapEntry
+		if err := rows.Scan(&entry.ID, &entry.MessageTime); err != nil {
+			return nil, err
+		}
+		entries = append(entries, entry)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return entries, nil
+}
+
 // StatsByChat returns message counts per source in a single query.
 func (r *MessageRepository) StatsByChat() (map[int64]ChatStats, error) {
 	rows, err := r.db.Query(`

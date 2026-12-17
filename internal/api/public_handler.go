@@ -1,6 +1,8 @@
 package api
 
 import (
+	"encoding/xml"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -43,6 +45,8 @@ func NewPublicHandler(
 // RegisterRoutes 注册公开路由
 func (h *PublicHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/health", h.Health)
+	r.Get("/robots.txt", h.Robots)
+	r.Get("/sitemap.xml", h.Sitemap)
 
 	r.Route("/api/public", func(r chi.Router) {
 		r.Get("/config", h.SiteConfig)
@@ -52,6 +56,62 @@ func (h *PublicHandler) RegisterRoutes(r chi.Router) {
 		r.Get("/media/{id}/{index}", h.ServeMedia)
 		r.Post("/feedback", h.SubmitFeedback)
 	})
+}
+
+func (h *PublicHandler) Robots(w http.ResponseWriter, r *http.Request) {
+	baseURL := h.publicBaseURL(r)
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	_, _ = io.WriteString(w, "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /saved\nDisallow: /*?query=\nDisallow: /*?chat_id=\nDisallow: /*?media=\n\nSitemap: "+baseURL+"/sitemap.xml\n")
+}
+
+type sitemapURLSet struct {
+	XMLName xml.Name       `xml:"urlset"`
+	XMLNS   string         `xml:"xmlns,attr"`
+	URLs    []sitemapEntry `xml:"url"`
+}
+
+type sitemapEntry struct {
+	Loc     string `xml:"loc"`
+	LastMod string `xml:"lastmod,omitempty"`
+}
+
+func (h *PublicHandler) Sitemap(w http.ResponseWriter, r *http.Request) {
+	entries, err := h.messages.ListPublicMessageSitemapEntries(50000)
+	if err != nil {
+		internalError(w, r, err)
+		return
+	}
+	baseURL := h.publicBaseURL(r)
+	urls := make([]sitemapEntry, 0, len(entries)+1)
+	urls = append(urls, sitemapEntry{Loc: baseURL + "/"})
+	for _, entry := range entries {
+		item := sitemapEntry{Loc: baseURL + "/message/" + strconv.FormatInt(entry.ID, 10)}
+		if parsed, parseErr := time.Parse(time.RFC3339, entry.MessageTime); parseErr == nil {
+			item.LastMod = parsed.UTC().Format("2006-01-02")
+		}
+		urls = append(urls, item)
+	}
+
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=900")
+	w.WriteHeader(http.StatusOK)
+	_ = xml.NewEncoder(w).Encode(sitemapURLSet{
+		XMLName: xml.Name{Local: "urlset"},
+		XMLNS:   "http://www.sitemaps.org/schemas/sitemap/0.9",
+		URLs:    urls,
+	})
+}
+
+func (h *PublicHandler) publicBaseURL(r *http.Request) string {
+	if base := strings.TrimRight(h.cfg.PublicBaseURL, "/"); base != "" {
+		return base
+	}
+	scheme := "https"
+	if h.cfg.IsDevLike() {
+		scheme = "http"
+	}
+	return scheme + "://" + r.Host
 }
 
 func (h *PublicHandler) Health(w http.ResponseWriter, r *http.Request) {

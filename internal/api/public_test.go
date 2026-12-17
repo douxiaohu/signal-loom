@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"telegram-radar/internal/config"
 )
 
 func TestPublicEndpointsOnAnEmptyDatabase(t *testing.T) {
@@ -32,6 +34,34 @@ func TestPublicEndpointsOnAnEmptyDatabase(t *testing.T) {
 	for _, method := range []string{"GET", "HEAD"} {
 		rec = h.do(method, "/health", nil)
 		expectStatus(t, rec, 200)
+	}
+}
+
+func TestPublicSEOEndpointsOnlyExposeVisibleMessages(t *testing.T) {
+	h := newHarness(t, func(cfg *config.Config) {
+		cfg.PublicBaseURL = "https://example.test"
+	})
+	visible := h.addSource(-1, "Visible", true, true)
+	private := h.addSource(-2, "Private", true, false)
+	visibleID := h.addMessage(visible.ChatID, 1, "visible", nil, "", "2026-10-28T00:00:00+00:00")
+	h.addMessage(private.ChatID, 2, "private", nil, "", "2026-10-28T00:01:00+00:00")
+
+	robots := h.do("GET", "/robots.txt", nil)
+	expectStatus(t, robots, 200)
+	if !strings.Contains(robots.Body.String(), "Sitemap: https://example.test/sitemap.xml") ||
+		!strings.Contains(robots.Body.String(), "Disallow: /api/") {
+		t.Fatalf("robots.txt = %q", robots.Body.String())
+	}
+
+	sitemap := h.do("GET", "/sitemap.xml", nil)
+	expectStatus(t, sitemap, 200)
+	body := sitemap.Body.String()
+	if !strings.Contains(body, "https://example.test/message/"+fmt.Sprint(visibleID)) ||
+		strings.Contains(body, "private") {
+		t.Fatalf("sitemap leaked an unavailable message: %s", body)
+	}
+	if sitemap.Header().Get("Content-Type") != "application/xml; charset=utf-8" {
+		t.Fatalf("sitemap Content-Type = %q", sitemap.Header().Get("Content-Type"))
 	}
 }
 

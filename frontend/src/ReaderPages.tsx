@@ -4,10 +4,12 @@ import { ApiError, request } from "./lib/http";
 import { useReaderLibrary } from "./hooks/useReaderLibrary";
 import { LanguageSelect, useI18n } from "./i18n";
 import { useSite } from "./site";
+import { updateArticleSEO } from "./seo";
 import { ReadingLightSwitch } from "./theme";
 import MessageFeed from "./components/MessageFeed";
 import LandscapeFooter from "./components/editorial/LandscapeFooter";
 import type { Message } from "./types";
+import { cleanMessageContent } from "./utils";
 
 export default function ReaderPages({ id }: { id?: string }) {
   const { t } = useI18n();
@@ -67,6 +69,21 @@ export default function ReaderPages({ id }: { id?: string }) {
       });
     return () => controller.abort();
   }, [signature, retry]);
+  useEffect(() => {
+    if (!id || loading || messages.length === 0) return;
+    const message = messages[0];
+    const content = cleanMessageContent(message.content);
+    const description = content.slice(0, 160) || `${message.chat_title} 的公开 Telegram 消息`;
+    const firstImage = message.media_items?.find((item) => item.kind === "image")?.url;
+    updateArticleSEO(site, {
+      id: message.id,
+      title: content.slice(0, 110) || `${message.chat_title} 的公开消息`,
+      description,
+      datePublished: message.message_time,
+      source: message.chat_title,
+      image: firstImage,
+    });
+  }, [id, loading, messages, site]);
   return (
     <div className="public-page">
       <a className="skip-link" href="#message-list">

@@ -89,7 +89,7 @@ func TestMissingAssetsAreRealNotFoundsNeverCachedAndNeverRedirected(t *testing.T
 	h := newHarnessWithStatic(t, spaFS())
 	for _, path := range []string{
 		"/assets/index-OLDHASH.js", "/assets/missing.css", "/assets/nested/dir/file.js",
-		"/missing.png", "/robots.txt", "/sourcemap.js.map", "/assets", "/assets/",
+		"/missing.png", "/sourcemap.js.map", "/assets", "/assets/",
 	} {
 		rec := h.do("GET", path, nil)
 		if rec.Code != 404 {

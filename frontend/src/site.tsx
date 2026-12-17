@@ -21,6 +21,7 @@ export function messageUrl(site: SiteSettings, id: number) {
   return new URL(`/message/${id}`, site.base_url || window.location.origin)
     .href;
 }
+
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [site, setSite] = useState(defaults);
   useEffect(() => {
@@ -41,9 +42,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     document
       .querySelector('meta[name="application-name"]')
       ?.setAttribute("content", site.name);
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute("content", site.description);
+    document.querySelector('meta[name="description"]')?.setAttribute("content", site.description);
   }, [site]);
   return <SiteContext.Provider value={site}>{children}</SiteContext.Provider>;
 }
