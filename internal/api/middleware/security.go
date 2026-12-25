@@ -5,11 +5,11 @@ import (
 	"strings"
 )
 
-// contentSecurityPolicy is deliberately tight: everything is served from our
-// own origin, images and media included (remote media is proxied through the
-// cache), so nothing needs to be loaded from third parties.
+// contentSecurityPolicy allows the Cloudflare Insights script and its beacon
+// endpoint while keeping all other third-party sources blocked.
 const contentSecurityPolicy = "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; " +
-	"style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; " +
+	"style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; " +
+	"connect-src 'self' https://cloudflareinsights.com; " +
 	"frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 
 // SecurityHeaders adds the security headers and the default cache policy of

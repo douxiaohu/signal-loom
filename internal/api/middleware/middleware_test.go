@@ -381,12 +381,19 @@ func TestSecurityHeaders(t *testing.T) {
 
 	hdr := get("/health")
 	csp := hdr.Get("Content-Security-Policy")
-	for _, must := range []string{"default-src 'self'", "script-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'"} {
+	for _, must := range []string{
+		"default-src 'self'",
+		"script-src 'self' https://static.cloudflareinsights.com",
+		"connect-src 'self' https://cloudflareinsights.com",
+		"frame-ancestors 'none'",
+		"base-uri 'self'",
+		"form-action 'self'",
+	} {
 		if !strings.Contains(csp, must) {
 			t.Errorf("CSP lacks %q: %s", must, csp)
 		}
 	}
-	for _, mustNot := range []string{"https:", "'unsafe-eval'", "*", "script-src 'self' 'unsafe-inline'"} {
+	for _, mustNot := range []string{"default-src https:", "img-src https:", "media-src https:", "style-src https:", "'unsafe-eval'", "*", "script-src 'self' 'unsafe-inline'"} {
 		if strings.Contains(csp, mustNot) {
 			t.Errorf("CSP must not contain %q: %s", mustNot, csp)
 		}
